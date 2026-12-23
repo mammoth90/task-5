@@ -1,34 +1,39 @@
 extends ../layouts/users-base
 include ../components/alert
+include ../components/tool-bar
 
 block content
-  .d-flex.flex-column.justify-content-start.flex-grow-1.gap-2.w-100
-    if message
-      +alert(message)
-    table.table.table-hover.table-striped.align-middle
-      thead.bg-secondary.border-bottom.border-2.table-head.align-middle
-        tr
-          th(scope="col")
-            input.check(type="checkbox" id="selectAll")
-          th(scope="col") №
-          th(scope="col") Name
-          th(scope="col") E-mail
-          th(scope="col") Last login
-          th(scope="col") Status
-      tbody
-        each user, index in users
+    form.d-flex.flex-column.justify-content-start.flex-grow-1.gap-2.w-100(method="POST")
+      .d-flex.flex-row.gap-5.w-100.justify-content-end
+        if message
+          +alert(message)
+        +tool-bar()
+      table.table.table-hover.table-striped.align-middle
+        thead.bg-secondary.border-bottom.border-2.table-head.align-middle
           tr
-            th
-              input.check(type="checkbox" name="userIds" value=user.id)
-            th=index + 1
-            td(scope="row")= user.name
-            td= user.email
-            td= user.lastLogin
-            td
-              span.badge.theme-inverse= user.status
-        else
-          tr
-            td.text-centeret(colspan="5")  No users found
+            th(scope="col")
+              input.check(type="checkbox" id="selectAll")
+            th(scope="col") №
+            th(scope="col") Name
+            th(scope="col") E-mail
+            th(scope="col") Last login
+            th(scope="col") Created at
+            th(scope="col") Status
+        tbody
+          each user, index in users
+            tr
+              th
+                input.check(type="checkbox" name="userIds" value=user.id)
+              th=index + 1
+              td(scope="row")= user.name
+              td= user.email
+              td= user.lastLogin
+              td= user.createdAt
+              td
+                span.badge.theme-inverse= user.status
+          else
+            tr
+              td.text-centeret(colspan="5")  No users found
           
 
     

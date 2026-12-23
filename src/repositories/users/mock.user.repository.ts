@@ -69,6 +69,56 @@ const MockUserRepository: UserRepositoryType = {
       result: MOCK_USERS.find((u) => u.email === userEmail) ?? null,
     };
   },
+  blockUsers: async (userIds) => {
+    const ids = Array.isArray(userIds) ? userIds : [userIds];
+
+    ids.forEach((id) => {
+      const user = MOCK_USERS.find((u) => u.id === Number(id));
+
+      if (user) user.status = "blocked";
+    });
+
+    return {
+      result: null,
+      message: {
+        status: "success",
+        text: `${ids.length > 1 ? "Users" : "User"} blocked`,
+      },
+    };
+  },
+  unblockUsers: async (userIds) => {
+    const ids = Array.isArray(userIds) ? userIds : [userIds];
+
+    ids.forEach((id) => {
+      const user = MOCK_USERS.find((u) => u.id === Number(id));
+
+      if (user) user.status = "active";
+    });
+
+    return {
+      result: null,
+      message: {
+        status: "success",
+        text: `${ids.length > 1 ? "Users" : "User"} unblocked`,
+      },
+    };
+  },
+  clear: async () => {
+    const blockedUser = MOCK_USERS.filter((u) => u.status === "blocked").map(
+      (u) => u.id,
+    );
+    blockedUser.forEach((id) => {
+      const index = MOCK_USERS.findIndex((u) => u.id === id);
+      if (index) MOCK_USERS.splice(index, 1);
+    });
+    return {
+      result: null,
+      message: {
+        status: "success",
+        text: "Blocked users cleared",
+      },
+    };
+  },
   update: async (userData) => {
     const { id, ...data } = userData;
     const user = MOCK_USERS.find((u) => u.id === id);
@@ -76,12 +126,19 @@ const MockUserRepository: UserRepositoryType = {
     Object.assign(user, data);
     return { status: true, message: "User updated" };
   },
-  delete: async (userId) => {
-    const index = MOCK_USERS.findIndex((u) => u.id === userId);
-    if (index === -1)
-      return { status: false, message: `User with ${id} no found` };
-    MOCK_USERS.splice(index, 1);
-    return { status: true, message: "User deleted" };
+  delete: async (userIds) => {
+    const ids = Array.isArray(userIds) ? userIds : [userIds];
+    ids.forEach((id) => {
+      const index = MOCK_USERS.findIndex((u) => u.id === Number(id));
+      MOCK_USERS.splice(index, 1);
+    });
+    return {
+      result: null,
+      message: {
+        status: "success",
+        text: "Users deleted",
+      },
+    };
   },
   findAll: async () => ({ result: MOCK_USERS }),
   login: async (loginData) => {

@@ -1,0 +1,7 @@
+mixin tool-bar()
+  .d-flex.flex-row.justify-content-end.gap-2
+    button.btn.btn-outline.theme-inverse.border.bi.bi-lock-fill(type="submit" formaction="/users/block" name="toolBar") Block user
+    button.btn.btn-outline.theme-inverse.border.bi.bi-unlock-fill(type="submit" formaction="/users/unblock" name="toolBar")
+    button.btn.btn-outline.theme-danger.border.bi.bi-trash3-fill(type="submit" formaction="/users/delete" name="toolBar")
+    button.btn.btn-outline.theme-danger.border.bi.bi-eraser-fill(type="submit" formaction="/users/clear" name="clear")
+
