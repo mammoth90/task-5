@@ -1,0 +1,126 @@
+import type { User } from "@/types/user.types.js";
+import type { UserRepositoryType } from "./users.repository.types.js";
+import getDate from "@/utils/get-date.js";
+import passwordToHash from "@/utils/pass-to-hash.js";
+
+let id = 2;
+export const MOCK_USERS: User[] = [
+  {
+    id: 1,
+    name: "Petr",
+    email: "petr@example.com",
+    password: passwordToHash("test1"),
+    lastLogin: "2026-12-22T09:00:00.000Z",
+    createdAt: "2026-12-22T09:00:00.000Z",
+    status: "active",
+  },
+  {
+    id: 2,
+    name: "Ivan",
+    email: "ivan@example.com",
+    password: passwordToHash("test2"),
+    lastLogin: "2026-12-22T09:00:00.000Z",
+    createdAt: "2026-12-22T09:00:00.000Z",
+    status: "active",
+  },
+  {
+    id: 999,
+    name: "Igor",
+    email: "irog@example.com",
+    password: passwordToHash("1"),
+    lastLogin: "2026-12-22T09:00:00.000Z",
+    createdAt: "2026-12-22T09:00:00.000Z",
+    status: "blocked",
+  },
+];
+
+const MockUserRepository: UserRepositoryType = {
+  create: async (data) => {
+    const { result } = await MockUserRepository.findByEmail(data.email);
+    if (result)
+      return {
+        result: null,
+        message: { status: "warning", text: "User with such email is exist" },
+      };
+
+    const newUser: User = {
+      id: ++id,
+      name: data.name,
+      email: data.email,
+      password: passwordToHash(data.password),
+      createdAt: getDate(),
+      lastLogin: getDate(),
+      status: "unverified",
+    };
+
+    MOCK_USERS.push(newUser);
+    return {
+      result: newUser,
+      message: { status: "success", text: "User added" },
+    };
+  },
+  findById: async (userId) => {
+    return {
+      result: MOCK_USERS.find((u) => u.id === userId) ?? null,
+    };
+  },
+  findByEmail: async (userEmail) => {
+    return {
+      result: MOCK_USERS.find((u) => u.email === userEmail) ?? null,
+    };
+  },
+  update: async (userData) => {
+    const { id, ...data } = userData;
+    const user = MOCK_USERS.find((u) => u.id === id);
+    if (!user) return { status: false, message: "User not found" };
+    Object.assign(user, data);
+    return { status: true, message: "User updated" };
+  },
+  delete: async (userId) => {
+    const index = MOCK_USERS.findIndex((u) => u.id === userId);
+    if (index === -1)
+      return { status: false, message: `User with ${id} no found` };
+    MOCK_USERS.splice(index, 1);
+    return { status: true, message: "User deleted" };
+  },
+  findAll: async () => ({ result: MOCK_USERS }),
+  login: async (loginData) => {
+    const { email, password } = loginData;
+    const user = (await MOCK_USERS.find((u) => u.email === email)) ?? null;
+    if (!user)
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: "User with such data not found",
+        },
+      };
+    if (user.password !== passwordToHash(password))
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: "Incorrect password",
+        },
+      };
+    if (user.status === "blocked") {
+      return {
+        result: null,
+        message: {
+          status: "danger",
+          text: `User ${user.name} is blocked`,
+        },
+      };
+    }
+    user.lastLogin = getDate();
+    return {
+      result: user,
+      message: {
+        status: "info",
+        text: `Welcome ${user.name}`,
+      },
+    };
+  },
+};
+
+export default MockUserRepository;

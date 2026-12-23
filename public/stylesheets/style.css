@@ -1,0 +1,48 @@
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+body {
+  font:
+    14px "Montserrat",
+    Helvetica,
+    Arial,
+    sans-serif;
+  color: #bec1c6;
+}
+
+a {
+  color: #00b7ff;
+}
+.p-20 {
+  padding: 5rem;
+}
+
+.table-head {
+  font-weight: bold;
+}
+
+.h-5 {
+  height: 5%;
+}
+
+.input-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #adb5bd;
+}
+
+.bg-main {
+  background-color: #181a1b;
+}
+
+.bg-secondary {
+  background-image: url("/images/hex-144-graphite.svg");
+  background-size: 144px auto;
+  background-repeat: repeat;
+}

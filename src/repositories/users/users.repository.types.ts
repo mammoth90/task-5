@@ -1,0 +1,20 @@
+import type {
+  User,
+  CreatUserData,
+  UpdateUserData,
+  LoginUserData,
+} from "../../types/user.types.js";
+import type { ServiceMessage } from "../../types/service.message.js";
+export type ServiceResponse<T> = {
+  result: T;
+  message?: ServiceMessage;
+};
+export type UserRepositoryType = {
+  create: (data: CreatUserData) => Promise<ServiceResponse<User | null>>;
+  update: (data: UpdateUserData) => Promise<ServiceResponse<User>>;
+  delete: (id: number) => Promise<ServiceResponse<User>>;
+  findById: (id: number) => Promise<ServiceResponse<User | null>>;
+  findByEmail: (email: string) => Promise<ServiceResponse<User | null>>;
+  findAll: () => Promise<ServiceResponse<User[] | []>>;
+  login: (userData: LoginUserData) => Promise<ServiceResponse<User | null>>;
+};

@@ -1,0 +1,18 @@
+extends ../layouts/main
+include ../components/input
+include ../components/sign-up-link
+include ../components/restore-link
+include ../components/submit-button
+include ../components/alert
+block inner
+  h1 Enter the App
+
+  form.d-flex.flex-column.gap-3(action="/login" method="POST")
+    +input({type:"text", label:"E-mail", icon:'bi-envelope', name:"email", error:"Invalid email address"})
+    +input({type:"password", label:"Password", icon:'bi-eye', name:"password", error:"Invalid password"})
+    +submit-button("Sign in")
+    if message
+      +alert(message)   
+  .d-flex.flex-row.justify-content-between.w-100
+    +sign-up-link()
+    +restore-link()

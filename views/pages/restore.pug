@@ -1,0 +1,18 @@
+extends ../layouts/main
+include ../components/input
+include ../components/sign-up-link
+include ../components/sign-in-link
+include ../components/submit-button
+include ../components/alert
+
+block inner
+  h1 Restore password
+
+  form.d-flex.flex-column.gap-3(action="/login" method="POST")
+    +input({type: "text", label: "E-mail", name: "email", icon: "bi-envelope", error: "Invalid email"})
+    +submit-button("Restore")
+    if message
+      +alert(message)
+  .d-flex.flex-row.justify-content-between.w-100
+     +sign-up-link()
+     +sign-in-link()
