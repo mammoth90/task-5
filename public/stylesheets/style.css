@@ -17,6 +17,10 @@ body {
 a {
   color: #00b7ff;
 }
+.btn-link {
+  color: #bec1c6;
+  text-decoration: none;
+}
 .p-20 {
   padding: 5rem;
 }
@@ -39,6 +43,12 @@ a {
 
 .bg-main {
   background-color: #181a1b;
+}
+
+.position-custom {
+  position: fixed;
+  top: 100px;
+  left: 200px;
 }
 
 .bg-secondary {

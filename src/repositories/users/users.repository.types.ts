@@ -11,7 +11,7 @@ export type ServiceResponse<T> = {
 };
 export type UserRepositoryType = {
   create: (data: CreatUserData) => Promise<ServiceResponse<User | null>>;
-  update: (data: UpdateUserData) => Promise<ServiceResponse<User>>;
+  update: (data: UpdateUserData) => Promise<ServiceResponse<User | null>>;
   blockUsers: (userIds: number[]) => Promise<ServiceResponse<null>>;
   clear: () => Promise<ServiceResponse<null>>;
   unblockUsers: (useIds: number[]) => Promise<ServiceResponse<null>>;

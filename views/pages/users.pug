@@ -25,7 +25,8 @@ block content
               th
                 input.check(type="checkbox" name="userIds" value=user.id)
               th=index + 1
-              td(scope="row")= user.name
+              td(scope="row")
+                a(href=`/users/${user.id}`)= user.name
               td= user.email
               td= user.lastLogin
               td= user.createdAt

@@ -1,4 +1,4 @@
-import type { User } from "@/types/user.types.js";
+import type { User, CreatUserData } from "@/types/user.types.js";
 import type { UserRepositoryType } from "./users.repository.types.js";
 import getDate from "@/utils/get-date.js";
 import passwordToHash from "@/utils/pass-to-hash.js";
@@ -120,11 +120,37 @@ const MockUserRepository: UserRepositoryType = {
     };
   },
   update: async (userData) => {
-    const { id, ...data } = userData;
+    const { id } = userData;
     const user = MOCK_USERS.find((u) => u.id === id);
-    if (!user) return { status: false, message: "User not found" };
-    Object.assign(user, data);
-    return { status: true, message: "User updated" };
+    if (!user)
+      return {
+        result: null,
+        message: { status: "warning", text: "User not found" },
+      };
+    if (user.password === passwordToHash(userData.password))
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: "Passwords do not match",
+        },
+      };
+    Object.assign(user, {
+      name: userData.name,
+      email: userData.email,
+      password: passwordToHash(userData.newPassword),
+    } satisfies CreatUserData);
+    const result = MOCK_USERS.find((u) => u.id === id);
+    if (!result) {
+      return {
+        result: null,
+        message: {
+          status: "danger",
+          text: "Eternal error! Please try again latter",
+        },
+      };
+    }
+    return { result, message: { status: "success", text: "User updated" } };
   },
   delete: async (userIds) => {
     const ids = Array.isArray(userIds) ? userIds : [userIds];

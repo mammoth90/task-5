@@ -42,5 +42,40 @@ router.post("/clear", async (req, res) => {
   (req.session ??= {}).message = message;
   res.status(200).redirect("/users");
 });
+router.put("/update", async (req, res) => {
+  console.log(req.body);
+  const { id, name, email, password, newPassword } = req.body;
+  const { result, message } = await UserRepository.update({
+    id: Number(id),
+    name,
+    password,
+    newPassword,
+    email,
+  });
+  if (!result)
+    return res.status(404).render("pages/user", {
+      id,
+      name,
+      email,
+      password,
+      newPassword,
+      message,
+    });
+  res.render(`pages/user`, { ...result, message });
+});
+router.get("/:id", async (req, res) => {
+  const { id } = req.params;
+  const { result, message } = await UserRepository.findById(Number(id));
+  if (!result) {
+    (req.session ??= {}).message = message;
+    return res.status(404).redirect("/users");
+  }
+  res.render("pages/user", {
+    id: result.id,
+    name: result.name,
+    email: result.email,
+    message,
+  });
+});
 
 export default router;

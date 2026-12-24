@@ -14,14 +14,15 @@ const validate = (input) => {
 
   return pattern.test(value);
 };
+if (inputs && button) {
+  inputs.forEach((input) => {
+    input.addEventListener("input", () => {
+      const isValid = validate(input);
 
-inputs.forEach((input) => {
-  input.addEventListener("input", () => {
-    const isValid = validate(input);
+      input.classList.toggle("is-invalid", !isValid);
+      input.classList.toggle("is-valid", isValid);
 
-    input.classList.toggle("is-invalid", !isValid);
-    input.classList.toggle("is-valid", isValid);
-
-    button.disabled = !Array.from(inputs).every(validate);
+      button.disabled = !Array.from(inputs).every(validate);
+    });
   });
-});
+}

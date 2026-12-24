@@ -1,5 +1,5 @@
 const formatDate = (date: string) => {
-  return new Date(date).toLocaleString("ru-RU", {
+  return new Date(date).toLocaleString("en-EN", {
     dateStyle: "short",
     timeStyle: "short",
   });

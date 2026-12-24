@@ -1,0 +1,18 @@
+extends ../layouts/users-base
+include ../components/input
+include ../components/submit-button
+include ../components/alert
+
+block content
+  .d-flex.flex-column.gap-6.align-items-center.position-relative
+    a.btn.btn-outline.theme-inverse.position-custom.border.bi.bi-arrow-left.btn-link(href="/users" name="back")
+    h1= `Edit user ${name}`
+    form.d-flex.flex-column.w-50.gap-3(action="/users/update?_method=PUT" method="POST")
+      input(type="hidden", name="id", value=id)
+      +input({type:"text", label: "E-mail", name: "email", icon: "bi-envelope", error:"Invalid email", value: email})
+      +input({type:"text", label: "Name", name: "name", icon: "bi-alphabet", error: "Invalid name", value: name})
+      +input({type:"password", label: "Previous password", name: "password", icon: "bi-eye", error:"Invalid password"})
+      +input({type:"password", label: "New password", name: "newPassword", icon: "bi-eye", error:"Invalid password"})
+      +submit-button("Edit user")
+      if message
+        +alert(message)  

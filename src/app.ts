@@ -4,11 +4,14 @@ import mainRouter from "./routes/main.js";
 import usersRouter from "./routes/users.js";
 import authMiddleware from "./middlewares/authMiddleware.js";
 import messageMiddleware from "./middlewares/messageMiddleware.js";
+import methodOverridde from "method-override";
 
 const app = express();
 
 app.set("view engine", "pug");
+
 app.use(express.urlencoded({ extended: false }));
+app.use(methodOverridde("_method"));
 app.use(express.static("public"));
 
 const secret = process.env.SESSION_SECRET;
