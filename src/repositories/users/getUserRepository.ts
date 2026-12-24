@@ -1,8 +1,10 @@
 import MockUserRepository from "./mock.user.repository.js";
+import PrismaUserRepository from "./prisma.user.repository.js";
 import type { UserRepositoryType } from "./users.repository.types.js";
 
 const repositories = {
   mock: MockUserRepository,
+  prisma: PrismaUserRepository,
 } satisfies Record<string, UserRepositoryType>;
 
 type ModeType = keyof typeof repositories;
