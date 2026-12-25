@@ -18,6 +18,11 @@ enum UserStatus {
   unverified
 }
 
+enum TokenType {
+  verification
+  resore
+}
+
 model User {
   id Int @id @default(autoincrement())
   name String
@@ -26,9 +31,21 @@ model User {
   createdAt DateTime @default(now())
   lastLogin DateTime @default(now())
   status UserStatus @default(unverified)
+  tokens Token[]
 }
 
 model BlockedEmails {
   id Int @id @default(autoincrement())
   email String @unique
+}
+
+model Token {
+  id Int @id @default(autoincrement())
+  tokenHash String @unique
+  userId Int 
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  type TokenType
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, type])
 }

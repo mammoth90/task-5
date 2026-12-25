@@ -2,8 +2,16 @@ import express from "express";
 import { UserRepository } from "@/repositories/index.js";
 import type { User } from "@/types/user.types.js";
 import formatDate from "@/utils/formatDate.js";
-const router = express.Router();
 
+const isValidIds = (ids: number[]): ids is number[] => {
+  return ids.length > 0 && ids.every((id) => Number.isInteger(id) && id > 0);
+};
+
+const valueToArray = (values: string | string[]): number[] => {
+  return Array.isArray(values) ? values.map(Number) : [Number(values)];
+};
+
+const router = express.Router();
 router.get("/", async (_req, res) => {
   const { result, message } = await UserRepository.findAll();
   const users = result.map(
@@ -21,19 +29,25 @@ router.get("/", async (_req, res) => {
 });
 router.post("/delete", async (req, res) => {
   const { userIds } = req.body;
-  const { message } = await UserRepository.delete(userIds);
+  const ids = valueToArray(userIds);
+  if (!isValidIds(ids)) return res.status(400).send("Invalid use IDs");
+  const { message } = await UserRepository.delete(ids);
   (req.session ??= {}).message = message;
   res.status(200).redirect("/users");
 });
 router.post("/block", async (req, res) => {
   const { userIds } = req.body;
-  const { message } = await UserRepository.blockUsers(userIds);
+  const ids = valueToArray(userIds);
+  if (!isValidIds(ids)) return res.status(400).send("Invalid use IDs");
+  const { message } = await UserRepository.blockUsers(ids);
   (req.session ??= {}).message = message;
   res.status(200).redirect("/users");
 });
 router.post("/unblock", async (req, res) => {
   const { userIds } = req.body;
-  const { message } = await UserRepository.unblockUsers(userIds);
+  const ids = valueToArray(userIds);
+  if (!isValidIds(ids)) return res.status(400).send("Invalid use IDs");
+  const { message } = await UserRepository.unblockUsers(ids);
   (req.session ??= {}).message = message;
   res.status(200).redirect("/users");
 });

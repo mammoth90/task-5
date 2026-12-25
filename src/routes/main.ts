@@ -2,6 +2,7 @@ import express from "express";
 import { UserRepository } from "@/repositories/index.js";
 import type { UserSession } from "@/types/user.session.js";
 import { SESSION_LIVE } from "@/constants/index.js";
+import { link } from "node:fs";
 
 const router = express.Router();
 
@@ -37,6 +38,13 @@ router.get("/restore", function (_req, res) {
 
 router.get("/login", (_req, res) => {
   res.render("pages/login");
+});
+
+router.get("/preview/verification", (_req, res) => {
+  res.render("emails/verification", {
+    name: "Somneone",
+    link: "somelink-to-verify",
+  });
 });
 
 router.post("/login", async (req, res) => {

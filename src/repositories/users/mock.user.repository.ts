@@ -2,6 +2,7 @@ import type { User, CreatUserData } from "@/types/user.types.js";
 import type { UserRepositoryType } from "./users.repository.types.js";
 import getDate from "@/utils/get-date.js";
 import passwordToHash from "@/utils/pass-to-hash.js";
+import { SYSTEM_MESSAGES } from "@/constants/index.js";
 
 let id = 2;
 export const MOCK_USERS: User[] = [
@@ -56,7 +57,7 @@ const MockUserRepository: UserRepositoryType = {
     MOCK_USERS.push(newUser);
     return {
       result: newUser,
-      message: { status: "success", text: "User added" },
+      message: { status: "success", text: SYSTEM_MESSAGES.welcome(data.name) },
     };
   },
   findById: async (userId) => {
@@ -82,7 +83,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: `${ids.length > 1 ? "Users" : "User"} blocked`,
+        text: SYSTEM_MESSAGES.userBlocked(ids),
       },
     };
   },
@@ -99,7 +100,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: `${ids.length > 1 ? "Users" : "User"} unblocked`,
+        text: SYSTEM_MESSAGES.userUnblocked(ids),
       },
     };
   },
@@ -115,7 +116,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: "Blocked users cleared",
+        text: SYSTEM_MESSAGES.cleared(blockedUser.length),
       },
     };
   },
@@ -125,14 +126,14 @@ const MockUserRepository: UserRepositoryType = {
     if (!user)
       return {
         result: null,
-        message: { status: "warning", text: "User not found" },
+        message: { status: "warning", text: SYSTEM_MESSAGES.notFound },
       };
     if (user.password === passwordToHash(userData.password))
       return {
         result: null,
         message: {
           status: "warning",
-          text: "Passwords do not match",
+          text: SYSTEM_MESSAGES.passwordsDoNotMatch,
         },
       };
     Object.assign(user, {
@@ -146,11 +147,14 @@ const MockUserRepository: UserRepositoryType = {
         result: null,
         message: {
           status: "danger",
-          text: "Eternal error! Please try again latter",
+          text: SYSTEM_MESSAGES.eternalError,
         },
       };
     }
-    return { result, message: { status: "success", text: "User updated" } };
+    return {
+      result,
+      message: { status: "success", text: SYSTEM_MESSAGES.userUpdated },
+    };
   },
   delete: async (userIds) => {
     const ids = Array.isArray(userIds) ? userIds : [userIds];
@@ -162,7 +166,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: "Users deleted",
+        text: SYSTEM_MESSAGES.userDeleted(userIds.length),
       },
     };
   },
@@ -175,7 +179,7 @@ const MockUserRepository: UserRepositoryType = {
         result: null,
         message: {
           status: "warning",
-          text: "User with such data not found",
+          text: SYSTEM_MESSAGES.noUsers,
         },
       };
     if (user.password !== passwordToHash(password))
@@ -183,7 +187,7 @@ const MockUserRepository: UserRepositoryType = {
         result: null,
         message: {
           status: "warning",
-          text: "Incorrect password",
+          text: SYSTEM_MESSAGES.incorrectpassword,
         },
       };
     if (user.status === "blocked") {
@@ -191,7 +195,7 @@ const MockUserRepository: UserRepositoryType = {
         result: null,
         message: {
           status: "danger",
-          text: `User ${user.name} is blocked`,
+          text: SYSTEM_MESSAGES.userIsBlocked(loginData.email),
         },
       };
     }
@@ -200,7 +204,7 @@ const MockUserRepository: UserRepositoryType = {
       result: user,
       message: {
         status: "info",
-        text: `Welcome ${user.name}`,
+        text: SYSTEM_MESSAGES.welcome(user.name),
       },
     };
   },
