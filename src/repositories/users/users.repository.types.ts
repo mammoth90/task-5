@@ -3,6 +3,7 @@ import type {
   CreatUserData,
   UpdateUserData,
   LoginUserData,
+  VerificatopData,
 } from "../../types/user.types.js";
 import type { ServiceMessage } from "../../types/service.message.js";
 export type ServiceResponse<T> = {
@@ -10,6 +11,7 @@ export type ServiceResponse<T> = {
   message?: ServiceMessage;
 };
 export type UserRepositoryType = {
+  checkToken: (data: VerificatopData) => Promise<ServiceResponse<User | null>>;
   create: (data: CreatUserData) => Promise<ServiceResponse<User | null>>;
   update: (data: UpdateUserData) => Promise<ServiceResponse<User | null>>;
   blockUsers: (userIds: number[]) => Promise<ServiceResponse<null>>;

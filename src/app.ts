@@ -5,6 +5,7 @@ import usersRouter from "./routes/users.js";
 import authMiddleware from "./middlewares/authMiddleware.js";
 import messageMiddleware from "./middlewares/messageMiddleware.js";
 import methodOverridde from "method-override";
+import VerificationRouter from "./routes/verification.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use(
 app.use(messageMiddleware);
 app.use("/", mainRouter);
 app.use("/users", authMiddleware, usersRouter);
+app.use("/verification", VerificationRouter);
 app.use((_req, res) => {
   res.redirect("/");
 });

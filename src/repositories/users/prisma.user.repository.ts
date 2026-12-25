@@ -23,6 +23,82 @@ const mapUser = (user: PrismaUser, isBlocked?: boolean): User => ({
 });
 
 const PrismaUserRepository: UserRepositoryType = {
+  checkToken: async (data) => {
+    const verifiedToken = await prisma.token.findUnique({
+      where: {
+        userId: data.userId,
+        tokenHash: hashToken(data.token),
+        expiresAt: {
+          gt: new Date(),
+        },
+        type: "verification",
+      },
+    });
+    if (verifiedToken === null) {
+      return {
+        result: null,
+        message: {
+          status: "danger",
+          text: SYSTEM_MESSAGES.invalidToken,
+        },
+      };
+    }
+    const user = await prisma.user.findUnique({
+      where: {
+        id: data.userId,
+      },
+    });
+    if (user === null)
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: SYSTEM_MESSAGES.wasDeleted,
+        },
+      };
+    const blockedEmail = await prisma.blockedEmails.findUnique({
+      where: { email: user.email },
+    });
+    if (blockedEmail !== null)
+      return {
+        result: null,
+        message: {
+          status: "danger",
+          text: SYSTEM_MESSAGES.userIsBlocked(user.email),
+        },
+      };
+    try {
+      const updatedUser = await prisma.$transaction(async (trnzx) => {
+        const user = await trnzx.user.update({
+          where: { id: verifiedToken.userId },
+          data: {
+            status: "active",
+          },
+        });
+        await trnzx.token.delete({
+          where: {
+            ...verifiedToken,
+          },
+        });
+        return user;
+      });
+      return {
+        result: mapUser(updatedUser),
+        message: {
+          status: "success",
+          text: SYSTEM_MESSAGES.verified(updatedUser.email),
+        },
+      };
+    } catch (e) {
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: SYSTEM_MESSAGES.errorDuringVerification,
+        },
+      };
+    }
+  },
   update: async (userData) => {
     const { id, name, email, newPassword, password } = userData;
     const currentPassword = await prisma.user.findUnique({
@@ -234,7 +310,6 @@ const PrismaUserRepository: UserRepositoryType = {
           },
         };
       const token = createToken();
-      console.log("TOKEN:", token);
       const user = await prisma.$transaction(async (trzn) => {
         const user = await trzn.user.create({
           data: {
@@ -256,10 +331,9 @@ const PrismaUserRepository: UserRepositoryType = {
         await sendVerificationMail(
           user.email,
           user.name,
-          VERIFICATION_LINK(token),
+          VERIFICATION_LINK({ token, userId: String(user.id) }),
         );
       } catch (e) {
-        console.log(e);
         return {
           result: mapUser(user),
           message: {
@@ -284,7 +358,7 @@ const PrismaUserRepository: UserRepositoryType = {
           result: null,
           message: {
             status: "warning",
-            text: SYSTEM_MESSAGES.loginError,
+            text: SYSTEM_MESSAGES.userExist(userData.email),
           },
         };
       }

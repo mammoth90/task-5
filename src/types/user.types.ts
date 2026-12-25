@@ -17,4 +17,11 @@ type UpdateUserData = {
   newPassword: string;
 };
 type LoginUserData = Pick<User, "email" | "password">;
-export type { User, CreatUserData, UpdateUserData, LoginUserData };
+type VerificatopData = { token: string; userId: number };
+export type {
+  User,
+  CreatUserData,
+  VerificatopData,
+  UpdateUserData,
+  LoginUserData,
+};

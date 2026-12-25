@@ -36,6 +36,13 @@ export const MOCK_USERS: User[] = [
 ];
 
 const MockUserRepository: UserRepositoryType = {
+  checkToken: async () => ({
+    result: null,
+    message: {
+      status: "warning",
+      text: "Email verification is unavailable in mock mode",
+    },
+  }),
   create: async (data) => {
     const { result } = await MockUserRepository.findByEmail(data.email);
     if (result)
@@ -83,7 +90,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: SYSTEM_MESSAGES.userBlocked(ids),
+        text: SYSTEM_MESSAGES.userBlocked(ids.length),
       },
     };
   },
@@ -100,7 +107,7 @@ const MockUserRepository: UserRepositoryType = {
       result: null,
       message: {
         status: "success",
-        text: SYSTEM_MESSAGES.userUnblocked(ids),
+        text: SYSTEM_MESSAGES.userUnblocked(ids.length),
       },
     };
   },
@@ -153,7 +160,10 @@ const MockUserRepository: UserRepositoryType = {
     }
     return {
       result,
-      message: { status: "success", text: SYSTEM_MESSAGES.userUpdated },
+      message: {
+        status: "success",
+        text: SYSTEM_MESSAGES.userUpdated(user.name),
+      },
     };
   },
   delete: async (userIds) => {

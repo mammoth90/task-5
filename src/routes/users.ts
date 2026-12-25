@@ -57,7 +57,6 @@ router.post("/clear", async (req, res) => {
   res.status(200).redirect("/users");
 });
 router.put("/update", async (req, res) => {
-  console.log(req.body);
   const { id, name, email, password, newPassword } = req.body;
   const { result, message } = await UserRepository.update({
     id: Number(id),

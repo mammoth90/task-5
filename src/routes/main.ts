@@ -2,7 +2,6 @@ import express from "express";
 import { UserRepository } from "@/repositories/index.js";
 import type { UserSession } from "@/types/user.session.js";
 import { SESSION_LIVE } from "@/constants/index.js";
-import { link } from "node:fs";
 
 const router = express.Router();
 
