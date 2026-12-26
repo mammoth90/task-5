@@ -2,6 +2,7 @@ export const SESSION_LIVE = 30 * 60 * 1000;
 
 export const SYSTEM_MESSAGES = {
   invalidData: "Invalid data!",
+  passwordResetSuccess: "Password reset successfully.",
   welcome: (name: string) =>
     `Welcome ${name}! To verify you email please check you email`,
   sayHello: (name: string) => `Welcome back ${name}`,

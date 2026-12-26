@@ -24,7 +24,7 @@ router.get("/registration", function (_req, res) {
 router.get(
   "/restore-password",
   ...TokenVerifikationValidator,
-  ValidatorMiddleware("page/new-pas").render,
+  ValidatorMiddleware("pages/new-pass").render,
   (req, res) => {
     const { userId, token } = req.query;
     res.render("pages/new-pass", { userId, token });
@@ -49,7 +49,7 @@ router.post(
 router.post(
   "/registration",
   ...RegistrationValidator,
-  ValidatorMiddleware("/").render,
+  ValidatorMiddleware("pages/registration").render,
   async (req, res) => {
     const { email, name, password } = req.body;
     const { result, message } = await UserRepository.create({
@@ -76,7 +76,7 @@ router.get("/restore", (_req, res) => {
 router.post(
   "/restore",
   ...PassRestoreByEmail,
-  ValidatorMiddleware("page/restore").render,
+  ValidatorMiddleware("pages/restore").render,
   async (req, res) => {
     const { email } = req.body;
     const { message } = await UserRepository.sendRestoreToken(email);
@@ -98,7 +98,7 @@ router.get("/preview/verification", (_req, res) => {
 router.post(
   "/login",
   ...AuthValidator,
-  ValidatorMiddleware("/page/login").render,
+  ValidatorMiddleware("pages/login").render,
   async (req, res) => {
     const { email, password } = req.body;
     const { result, message } = await UserRepository.login({ email, password });

@@ -25,6 +25,39 @@ const mapUser = (user: PrismaUser, isBlocked?: boolean): User => ({
 });
 
 const PrismaUserRepository: UserRepositoryType = {
+  restorePassword: async ({ userId, token, password }) => {
+    try {
+      const restored = await prisma.$transaction(async (tx) => {
+        const { count } = await tx.token.deleteMany({
+          where: {
+            userId,
+            type: "resore",
+            tokenHash: hashToken(token),
+            expiresAt: { gt: new Date() },
+          },
+        });
+        if (count === 0) return false;
+
+        await tx.user.update({
+          where: { id: userId },
+          data: { password: passwordToHash(password) },
+        });
+        return true;
+      });
+
+      return {
+        result: null,
+        message: restored
+          ? { status: "success", text: SYSTEM_MESSAGES.passwordResetSuccess }
+          : { status: "warning", text: SYSTEM_MESSAGES.invalidData },
+      };
+    } catch {
+      return {
+        result: null,
+        message: { status: "danger", text: SYSTEM_MESSAGES.eternalError },
+      };
+    }
+  },
   sendRestoreToken: async (email) => {
     const { result: user, message } =
       await PrismaUserRepository.findByEmail(email);
