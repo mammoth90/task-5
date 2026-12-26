@@ -1,6 +1,7 @@
 export const SESSION_LIVE = 30 * 60 * 1000;
 
 export const SYSTEM_MESSAGES = {
+  invalidData: "Invalid data!",
   welcome: (name: string) =>
     `Welcome ${name}! To verify you email please check you email`,
   sayHello: (name: string) => `Welcome back ${name}`,
@@ -21,8 +22,12 @@ export const SYSTEM_MESSAGES = {
   userIsBlocked: (name: string) => `Email ${name} is blocked`,
   invalidToken: "Invalid tokne",
   noUsers: "No registred users found",
+  incorrectEmail: "Incorrect email",
   userExist: (email: string) => `User with email: ${email} is already exist`,
+  connectAdmin:
+    "Erernal error has accured! To proceed please connect administrator",
   emailError: "User created, bu verification letter could not be sent",
+  proceedRestore: "To proceed with passwarod restore plase check your email",
   errorDuringVerification:
     "Some thing went wrong. Please try again letter usung the same link",
 };
@@ -33,5 +38,14 @@ export const VERIFICATION_LINK = ({
   userId,
 }: {
   token: string;
-  userId: string;
+  userId: number;
 }) => `${process.env.BASE_URL}/verification?token=${token}&userId=${userId}`;
+
+export const RESTORE_LINK = ({
+  token,
+  userId,
+}: {
+  token: string;
+  userId: number;
+}) =>
+  `${process.env.BASE_URL}/restore-password?token=${token}&userId=${userId}`;

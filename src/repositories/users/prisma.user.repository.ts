@@ -1,10 +1,11 @@
 import type { UserRepositoryType } from "./users.repository.types.js";
 import type { User } from "@/types/user.types.js";
-import type { User as PrismaUser } from "@/generated/prisma/client.js";
+import type { User as PrismaUser, Token } from "@/generated/prisma/client.js";
 import prisma from "@/lib/prisma.js";
 import passwordToHash from "@/utils/pass-to-hash.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import {
+  RESTORE_LINK,
   SYSTEM_MESSAGES,
   TOKEN_EXPIRE_AT,
   VERIFICATION_LINK,
@@ -14,6 +15,7 @@ import {
   hashToken,
 } from "@/services/verification.token.service.js";
 import sendVerificationMail from "@/services/verification.service.js";
+import sendRestoreMail from "@/services/pass-restore.service.js";
 
 const mapUser = (user: PrismaUser, isBlocked?: boolean): User => ({
   ...user,
@@ -23,6 +25,72 @@ const mapUser = (user: PrismaUser, isBlocked?: boolean): User => ({
 });
 
 const PrismaUserRepository: UserRepositoryType = {
+  sendRestoreToken: async (email) => {
+    const { result: user, message } =
+      await PrismaUserRepository.findByEmail(email);
+    if (user === null)
+      return {
+        result: user,
+        message: message ?? null,
+      };
+    const token = createToken();
+    const tokenData = {
+      tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + TOKEN_EXPIRE_AT),
+    } satisfies Partial<Token>;
+
+    try {
+      await prisma.token.upsert({
+        where: {
+          userId_type: {
+            userId: user.id,
+            type: "resore",
+          },
+        },
+        create: {
+          ...tokenData,
+          userId: user.id,
+          type: "resore",
+        },
+        update: {
+          ...tokenData,
+          userId: user.id,
+          type: "resore",
+        },
+      });
+    } catch (e) {
+      return {
+        result: null,
+        message: {
+          status: "warning",
+          text: SYSTEM_MESSAGES.eternalError,
+        },
+      };
+    }
+    try {
+      await sendRestoreMail(
+        user.email,
+        user.name,
+        RESTORE_LINK({ token, userId: user.id }),
+      );
+
+      return {
+        result: null,
+        message: {
+          status: "info",
+          text: SYSTEM_MESSAGES.proceedRestore,
+        },
+      };
+    } catch (e) {
+      return {
+        result: null,
+        message: {
+          status: "danger",
+          text: SYSTEM_MESSAGES.eternalError,
+        },
+      };
+    }
+  },
   checkToken: async (data) => {
     const verifiedToken = await prisma.token.findUnique({
       where: {
@@ -331,7 +399,7 @@ const PrismaUserRepository: UserRepositoryType = {
         await sendVerificationMail(
           user.email,
           user.name,
-          VERIFICATION_LINK({ token, userId: String(user.id) }),
+          VERIFICATION_LINK({ token, userId: user.id }),
         );
       } catch (e) {
         return {

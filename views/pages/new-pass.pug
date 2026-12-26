@@ -1,0 +1,18 @@
+extends ../layouts/main
+include ../components/input
+include ../components/sign-up-link
+include ../components/sign-in-link
+include ../components/submit-button
+include ../components/alert
+
+block inner
+  h1 Restore password
+
+  form.d-flex.flex-column.gap-3(action="/restore-password" method="POST")
+    input(type="hidden", name="token", value=token)
+    input(type="hidden", name="userId", value=userId)
+    +input({type: "password", label: "Password", name: "password", icon: "bi-envelope", error: "Invalid password"})
+    +input({type: "password", label: "Repeat password", name: "password-repeat", icon: "bi-envelope", error: "Invalid password"})
+    +submit-button("Restore")
+    if message
+      +alert(message)

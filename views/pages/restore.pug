@@ -8,7 +8,7 @@ include ../components/alert
 block inner
   h1 Restore password
 
-  form.d-flex.flex-column.gap-3(action="/login" method="POST")
+  form.d-flex.flex-column.gap-3(action="/restore" method="POST")
     +input({type: "text", label: "E-mail", name: "email", icon: "bi-envelope", error: "Invalid email"})
     +submit-button("Restore")
     if message
