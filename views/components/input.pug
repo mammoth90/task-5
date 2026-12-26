@@ -1,6 +1,6 @@
-mixin input({type="text", name, label, icon, error, value="", required=true})
+mixin input({type="text", name, id=name, label, icon, error, value="", required=true})
   .form-floating
-      label(for=name) #{label} :
-      input.form-control(type=type placeholder=label name=name id=name required=required value=value)
+      label(for=id) #{label} :
+      input.form-control(type=type placeholder=label name=name id=id required=required value=value)
       i.bi.el-icon(class=icon)
       .invalid-feedback= error

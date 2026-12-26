@@ -13,6 +13,7 @@ block content
       +input({type:"text", label: "Name", name: "name", icon: "bi-alphabet", error: "Invalid name", value: name})
       +input({type:"password", label: "Previous password", name: "password", icon: "bi-eye", error:"Invalid password"})
       +input({type:"password", label: "New password", name: "newPassword", icon: "bi-eye", error:"Invalid password", required: false})
+      +input({type:"password", label: "Repeat new password", id: "password-repeat", icon: "bi-eye", error: "Passwords do not match", required: false})
       +submit-button("Edit user")
       if message
-        +alert(message)  
+        +alert(message)

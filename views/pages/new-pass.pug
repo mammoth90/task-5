@@ -12,7 +12,7 @@ block inner
     input(type="hidden", name="token", value=token)
     input(type="hidden", name="userId", value=userId)
     +input({type: "password", label: "Password", name: "password", icon: "bi-envelope", error: "Invalid password"})
-    +input({type: "password", label: "Repeat password", name: "password-repeat", icon: "bi-envelope", error: "Invalid password"})
+    +input({type: "password", label: "Repeat password", id: "password-repeat", icon: "bi-eye", error: "Passwords do not match"})
     +submit-button("Restore")
     if message
       +alert(message)
