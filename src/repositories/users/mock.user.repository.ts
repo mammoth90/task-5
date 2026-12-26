@@ -36,6 +36,20 @@ export const MOCK_USERS: User[] = [
 ];
 
 const MockUserRepository: UserRepositoryType = {
+  sendRestoreToken: async () => ({
+    result: null,
+    message: {
+      status: "warning",
+      text: "Sending password reset emails is unavailable in mock mode",
+    },
+  }),
+  restorePassword: async () => ({
+    result: null,
+    message: {
+      status: "warning",
+      text: "Password reset is unavailable in mock mode",
+    },
+  }),
   checkToken: async () => ({
     result: null,
     message: {
